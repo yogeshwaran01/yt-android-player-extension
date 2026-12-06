@@ -1,0 +1,39 @@
+name: Release Signed XPI
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run check
+      - run: npm run lint:ext
+
+      - name: Sign unlisted XPI via AMO
+        if: ${{ secrets.AMO_JWT_ISSUER != '' && secrets.AMO_JWT_SECRET != '' }}
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: npx -y web-ext@latest sign --channel unlisted --source-dir dist --artifacts-dir web-ext-artifacts
+
+      - name: Package fallback unsigned archive
+        if: ${{ secrets.AMO_JWT_ISSUER == '' || secrets.AMO_JWT_SECRET == '' }}
+        run: npx -y web-ext@latest build --source-dir dist --artifacts-dir web-ext-artifacts --overwrite-dest
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: web-ext-artifacts/*

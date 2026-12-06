@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>YouTube Mobile+</title>
+    <link rel="stylesheet" href="./popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="header">
+        <div>
+          <h1>YouTube Mobile+</h1>
+          <p class="subtitle">Mobile playback enhancements</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggle-enabled" />
+          <span>Active</span>
+        </label>
+      </header>
+
+      <section class="card">
+        <label class="row">
+          <span>Touch gestures</span>
+          <input type="checkbox" id="toggle-gestures" />
+        </label>
+        <label class="row">
+          <span>Seek interval</span>
+          <select id="select-seek">
+            <option value="5">5s</option>
+            <option value="10">10s</option>
+            <option value="15">15s</option>
+            <option value="30">30s</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>Long-press speed</span>
+          <select id="select-speed">
+            <option value="1.5">1.5x</option>
+            <option value="2">2x</option>
+            <option value="2.5">2.5x</option>
+            <option value="3">3x</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>Auto-hide delay</span>
+          <select id="select-autohide">
+            <option value="2000">2s</option>
+            <option value="3500">3.5s</option>
+            <option value="5000">5s</option>
+            <option value="8000">8s</option>
+          </select>
+        </label>
+      </section>
+
+      <footer class="footer">
+        <button type="button" id="open-options" class="btn-secondary">All settings</button>
+      </footer>
+    </main>
+    <script type="module" src="./popup.ts"></script>
+  </body>
+</html>

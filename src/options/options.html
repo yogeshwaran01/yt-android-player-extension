@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>YouTube Mobile+ Options</title>
+    <link rel="stylesheet" href="./options.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="page-header">
+        <h1>YouTube Mobile+ Settings</h1>
+        <p>Configure fullscreen layout, custom controls, and touch gestures for Firefox Android.</p>
+      </header>
+
+      <section class="card">
+        <h2>General &amp; Fullscreen</h2>
+        <label class="row">
+          <span>Enable YouTube Mobile+</span>
+          <input type="checkbox" id="opt-enabled" />
+        </label>
+        <label class="row">
+          <span>Player theme</span>
+          <select id="opt-theme">
+            <option value="liquid-glass">Liquid Glass</option>
+            <option value="classic-dark">Classic Dark</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>Preferred quality</span>
+          <select id="opt-preferred-quality">
+            <option value="auto">Auto</option>
+            <option value="hd2160">2160p (4K)</option>
+            <option value="hd1440">1440p</option>
+            <option value="hd1080">1080p</option>
+            <option value="hd720">720p</option>
+            <option value="large">480p</option>
+            <option value="medium">360p</option>
+            <option value="small">240p</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>Data saver max quality cap</span>
+          <select id="opt-cap-quality">
+            <option value="none">No cap</option>
+            <option value="hd1080">Max 1080p</option>
+            <option value="hd720">Max 720p</option>
+            <option value="large">Max 480p</option>
+            <option value="medium">Max 360p</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>Hide conflicting native YouTube controls</span>
+          <input type="checkbox" id="opt-hide-native" />
+        </label>
+        <label class="row">
+          <span>Prefer browser Fullscreen API (with viewport fallback)</span>
+          <input type="checkbox" id="opt-native-fs" />
+        </label>
+        <label class="row">
+          <span>Attempt orientation lock in fullscreen (where supported)</span>
+          <input type="checkbox" id="opt-orientation-lock" />
+        </label>
+        <label class="row">
+          <span>Controls auto-hide delay</span>
+          <select id="opt-autohide">
+            <option value="2000">2 seconds</option>
+            <option value="3500">3.5 seconds</option>
+            <option value="5000">5 seconds</option>
+            <option value="8000">8 seconds</option>
+            <option value="12000">12 seconds</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>Touch Gestures</h2>
+        <label class="row">
+          <span>Enable gesture controls</span>
+          <input type="checkbox" id="opt-gestures-enabled" />
+        </label>
+        <label class="row">
+          <span>Allow vertical swipes outside fullscreen</span>
+          <input type="checkbox" id="opt-vertical-inline" />
+        </label>
+        <label class="row">
+          <span>Double-tap seek interval</span>
+          <select id="opt-seek-interval">
+            <option value="5">5 seconds</option>
+            <option value="10">10 seconds</option>
+            <option value="15">15 seconds</option>
+            <option value="30">30 seconds</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>Long-press speed boost</span>
+          <select id="opt-longpress-speed">
+            <option value="1.5">1.5x</option>
+            <option value="2">2x</option>
+            <option value="2.5">2.5x</option>
+            <option value="3">3x</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>Double-tap left/right to seek</span>
+          <input type="checkbox" id="opt-double-tap" />
+        </label>
+        <label class="row">
+          <span>Horizontal swipe to seek</span>
+          <input type="checkbox" id="opt-swipe-horiz" />
+        </label>
+        <label class="row">
+          <span>Vertical swipe left for brightness (CSS filter)</span>
+          <input type="checkbox" id="opt-swipe-brightness" />
+        </label>
+        <label class="row">
+          <span>Vertical swipe right for volume</span>
+          <input type="checkbox" id="opt-swipe-volume" />
+        </label>
+        <label class="row">
+          <span>Long press for temporary speed boost</span>
+          <input type="checkbox" id="opt-long-press" />
+        </label>
+        <label class="row">
+          <span>Two-finger tap to play/pause</span>
+          <input type="checkbox" id="opt-two-finger" />
+        </label>
+        <label class="row">
+          <span>Pinch out/in to zoom &amp; restore</span>
+          <input type="checkbox" id="opt-pinch-zoom" />
+        </label>
+      </section>
+
+      <footer class="actions">
+        <button type="button" id="opt-reset" class="btn-reset">Reset all to defaults</button>
+        <span id="opt-status" class="status" role="status" aria-live="polite"></span>
+      </footer>
+    </main>
+    <script type="module" src="./options.ts"></script>
+  </body>
+</html>

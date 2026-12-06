@@ -1,0 +1,90 @@
+/* Scoped host styles for YouTube Mobile+
+ * Only affects elements when .ytmp-active or fullscreen classes are explicitly applied.
+ */
+
+/* Hide conflicting native YouTube overlay controls only when our custom controls are active */
+.ytmp-active.ytmp-hide-native .player-controls-content,
+.ytmp-active.ytmp-hide-native ytm-custom-control,
+.ytmp-active.ytmp-hide-native .ytm-autonav-bar,
+.ytmp-active.ytmp-hide-native .ytp-chrome-top,
+.ytmp-active.ytmp-hide-native .ytp-chrome-bottom,
+.ytmp-active.ytmp-hide-native .ytp-gradient-top,
+.ytmp-active.ytmp-hide-native .ytp-gradient-bottom {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Only clip overflow when zoomed so 0px-height .html5-video-container in inline mode is never clipped */
+.ytmp-active.ytmp-zoomed {
+  overflow: hidden !important;
+}
+
+.ytmp-active.ytmp-zoomed video {
+  transform: scale(var(--ytmp-zoom, 1)) !important;
+  transform-origin: center center !important;
+}
+
+/* Native and pseudo fullscreen container layout */
+.ytmp-fullscreen-container,
+.ytmp-pseudo-fullscreen-container {
+  background: #000000 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+.ytmp-pseudo-fullscreen-container {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  z-index: 2147483640 !important;
+}
+
+/* Ensure video occupies maximum available screen area in both portrait and landscape */
+.ytmp-fullscreen-container video,
+.ytmp-pseudo-fullscreen-container video {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  left: 0 !important;
+  top: 0 !important;
+  object-fit: contain !important;
+}
+
+.ytmp-fullscreen-container .html5-video-container,
+.ytmp-fullscreen-container #movie_player,
+.ytmp-fullscreen-container #player,
+.ytmp-pseudo-fullscreen-container .html5-video-container,
+.ytmp-pseudo-fullscreen-container #movie_player,
+.ytmp-pseudo-fullscreen-container #player {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+}
+
+/* Hide surrounding page chrome while fullscreen is active */
+html.ytmp-fullscreen-active,
+body.ytmp-fullscreen-active {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  background: #000000 !important;
+}
+
+html.ytmp-pseudo-fullscreen ytm-mobile-topbar-renderer,
+html.ytmp-pseudo-fullscreen #header-bar,
+html.ytmp-pseudo-fullscreen ytm-pivot-bar-renderer,
+html.ytmp-pseudo-fullscreen ytm-engagement-panel-section-list-renderer,
+html.ytmp-pseudo-fullscreen ytm-watch-next-secondary-results-renderer,
+html.ytmp-pseudo-fullscreen ytm-item-section-renderer {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
