@@ -1,33 +1,41 @@
-# Personal Self-Distributed Signed `.xpi` Guide
+# Personal Self-Distributed Signed `.xpi` & GitHub Actions Guide
 
 This workflow builds a Mozilla-signed `.xpi` for **private/personal use** (`--channel unlisted`) so you can install **Yogesh YT** permanently on Release **Firefox for Android** without publishing it publicly on AMO.
 
-## 1. Create Free AMO API Keys (One-Time)
-1. Sign in at <https://addons.mozilla.org/developers/addon/api/key/>.
-2. Click **Generate new credentials** and copy your **JWT issuer** (`WEB_EXT_API_KEY`) and **JWT secret** (`WEB_EXT_API_SECRET`).
-3. Save them in your shell or `.env` (already gitignored):
+## Option 1: Automated CI/CD via GitHub Actions (Recommended)
+
+Two workflows are configured in `.github/workflows/`:
+- **`CI`** ([ci.yml](../.github/workflows/ci.yml)): runs on every push to `main` and pull request — runs `npm run check`, `npm run lint:ext`, and uploads unsigned build + source verification artifacts.
+- **`Release Signed XPI`** ([release.yml](../.github/workflows/release.yml)): runs on `v*` tag pushes or manual **Run workflow** — signs the extension via Mozilla AMO (`--channel unlisted`), uploads `yogesh-yt-signed-xpi` as a **Workflow Artifact**, and attaches the signed `.xpi` + `yogesh_yt-source.zip` to a **GitHub Release**.
+
+### What You Need to Set Up on GitHub (One-Time)
+1. Generate AMO API credentials at <https://addons.mozilla.org/developers/addon/api/key/> (**JWT issuer** and **JWT secret**).
+2. In your GitHub repo (`yogeshwaran01/yt-android-player-extension`), go to **Settings → Secrets and variables → Actions → New repository secret** and add:
+   - `AMO_JWT_ISSUER`: your JWT issuer (`user:...`)
+   - `AMO_JWT_SECRET`: your JWT secret
+3. Push `main` and push a version tag matching `package.json` / `public/manifest.json` (remember to bump the version before each new signed release since AMO rejects duplicate versions):
+   ```bash
+   git push -u origin main
+   git tag v0.1.1
+   git push origin v0.1.1
+   ```
+   Or trigger **Actions → Release Signed XPI → Run workflow** directly in GitHub.
+4. Download the signed `.xpi` from **Releases** (or the **Artifacts** section of the workflow run) directly on your Android phone and install it in Firefox via **Settings → About Firefox** (tap logo ×5) → **Install extension from file**.
+
+---
+
+## Option 2: Sign Locally from Your Mac
+1. Export your credentials in your shell (never commit `pub.env` or `.env`):
    ```bash
    export WEB_EXT_API_KEY="user:xxxxxxxx:xxx"
    export WEB_EXT_API_SECRET="your_jwt_secret"
    ```
-   > Note: If another AMO developer already claimed `yogesh-yt@users.noreply.github.com`, change `browser_specific_settings.gecko.id` in `public/manifest.json` to any unique string you own (e.g., `yogesh-yt-<your-handle>@users.noreply.github.com`) before your first sign.
-
-## 2. Build, Lint & Sign the Unlisted `.xpi`
-```bash
-npm run check
-npm run sign:unlisted
-```
-`web-ext sign` uploads `dist/` to Mozilla's automated signer (`--channel unlisted`) and downloads the signed `.xpi` into `web-ext-artifacts/`.
-
-## 3. Install Permanently on Your Android Phone
-Push the signed `.xpi` to your phone's Downloads folder (pass `-s <device-serial>` if multiple ADB transports exist):
-```bash
-adb -s <serial> push web-ext-artifacts/*.xpi /sdcard/Download/yogesh-yt.xpi
-```
-Then on your phone in **Firefox for Android**:
-1. Open **Settings → About Firefox** and tap the Firefox logo **5 times** to enable developer options.
-2. Go back to **Settings → Install extension from file**.
-3. Pick `Download/yogesh-yt.xpi` and confirm **Add**.
-
-## Optional: Automated Signing via GitHub Releases
-Add `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` as repository secrets in GitHub, then push a tag like `v0.1.0`. The workflow in `.github/workflows/release.yml` will build, lint, sign, and attach the `.xpi` to the GitHub Release automatically.
+2. Run:
+   ```bash
+   npm run check
+   npm run sign:unlisted
+   ```
+3. Push the signed `.xpi` to your connected Android phone:
+   ```bash
+   adb -s <serial> push web-ext-artifacts/*.xpi /sdcard/Download/yogesh-yt.xpi
+   ```
