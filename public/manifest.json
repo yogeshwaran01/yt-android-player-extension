@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Yogesh YT",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Improves YouTube Mobile playback on Firefox Android with Liquid Glass controls, quality controls, enhanced fullscreen, gestures, and player lock.",
   "icons": {
     "48": "icons/icon-48.png",

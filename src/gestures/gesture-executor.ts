@@ -11,6 +11,8 @@ export type FeedbackEvent =
   | { kind: 'speed'; rate: number; active: boolean }
   | { kind: 'zoom'; zoom: number; active: boolean }
   | { kind: 'play-pause'; paused: boolean }
+  | { kind: 'captions'; enabled: boolean; available: boolean }
+  | { kind: 'player-mode'; native: boolean }
   | { kind: 'locked-pulse' };
 
 export interface GestureExecutorDeps {

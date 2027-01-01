@@ -92,6 +92,22 @@ export class FeedbackHud {
         this.textSlot.textContent = event.paused ? 'Paused' : 'Playing';
         break;
       }
+      case 'captions': {
+        setIcon(this.iconSlot, 'captions');
+        this.textSlot.textContent = !event.available
+          ? 'No captions available'
+          : event.enabled
+            ? 'Captions: On'
+            : 'Captions: Off';
+        break;
+      }
+      case 'player-mode': {
+        setIcon(this.iconSlot, 'swapPlayer');
+        this.textSlot.textContent = event.native
+          ? 'YouTube native player'
+          : 'Yogesh YT player';
+        break;
+      }
       case 'locked-pulse': {
         setIcon(this.iconSlot, 'lock');
         this.textSlot.textContent = 'Player locked';

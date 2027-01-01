@@ -126,6 +126,22 @@ const ICON_DEFINITIONS = {
       { tag: 'circle', attrs: { cx: '11', cy: '11', r: '7' } },
       { tag: 'path', attrs: { d: 'm21 21-4.35-4.35M11 8v6M8 11h6' } }
     ]
+  },
+  captions: {
+    nodes: [
+      { tag: 'rect', attrs: { x: '2', y: '5', width: '20', height: '14', rx: '3' } },
+      { tag: 'path', attrs: { d: 'M10 9.5a2.5 2.5 0 0 0-4 2v1a2.5 2.5 0 0 0 4 2' } },
+      { tag: 'path', attrs: { d: 'M18 9.5a2.5 2.5 0 0 0-4 2v1a2.5 2.5 0 0 0 4 2' } }
+    ]
+  },
+  swapPlayer: {
+    nodes: [
+      { tag: 'path', attrs: { d: 'M16 3h5v5' } },
+      { tag: 'path', attrs: { d: 'M21 3l-6 6' } },
+      { tag: 'path', attrs: { d: 'M8 21H3v-5' } },
+      { tag: 'path', attrs: { d: 'M3 21l6-6' } },
+      { tag: 'rect', attrs: { x: '7', y: '7', width: '10', height: '10', rx: '2' } }
+    ]
   }
 } as const satisfies Record<string, IconDefinition>;
 

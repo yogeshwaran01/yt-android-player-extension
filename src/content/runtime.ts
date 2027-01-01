@@ -1,3 +1,4 @@
+import { CaptionsController } from '../core/captions-controller';
 import { FullscreenManager } from '../core/fullscreen-manager';
 import { PlayerController } from '../core/player-controller';
 import { PlayerLockManager } from '../core/player-lock-manager';
@@ -13,6 +14,7 @@ interface ActiveSession {
   fullscreenManager: FullscreenManager;
   lockManager: PlayerLockManager;
   qualityController: QualityController;
+  captionsController: CaptionsController;
   overlay: PlayerOverlay;
   executor: GestureExecutor;
   recognizer: GestureRecognizer;
@@ -115,6 +117,7 @@ export class YouTubeMobilePlusRuntime {
 
     this.session.controller.rebindVideo(player.video);
     this.session.qualityController.rebind(player.container, player.video);
+    this.session.captionsController.rebind(player.container, player.video);
     this.session.fullscreenManager.setContainer(player.container);
     this.session.overlay.attachToContainer(player.container);
   }
@@ -134,6 +137,7 @@ export class YouTubeMobilePlusRuntime {
     const lockManager = new PlayerLockManager();
     const qualityController = new QualityController(player.container, player.video);
     qualityController.applyPreferences(settings.preferredQuality, settings.capMaxQuality);
+    const captionsController = new CaptionsController(player.container, player.video);
 
     const fullscreenManager = new FullscreenManager(player.container, {
       preferNativeFullscreen: settings.preferNativeFullscreen,
@@ -150,6 +154,7 @@ export class YouTubeMobilePlusRuntime {
       fullscreenManager,
       lockManager,
       qualityController,
+      captionsController,
       settingsManager: this.settingsManager
     });
 
@@ -167,14 +172,23 @@ export class YouTubeMobilePlusRuntime {
       onGesture: (gesture) => executor.execute(gesture),
       isControlTarget: (target, event) => overlay.isControlEvent(target, event),
       isVerticalSwipeAllowed: () => {
+        if (overlay.isNativePassthrough()) {
+          return false;
+        }
         const fs = fullscreenManager.getState().active;
         return fs || this.settingsManager.getSettings().verticalSwipeInInline;
       },
       isDoubleTapEnabled: () => {
+        if (overlay.isNativePassthrough()) {
+          return false;
+        }
         const current = this.settingsManager.getSettings();
         return current.gesturesEnabled && current.gestures.doubleTapSeek && !lockManager.isLocked();
       },
       isMultiTouchEnabled: () => {
+        if (overlay.isNativePassthrough()) {
+          return false;
+        }
         const current = this.settingsManager.getSettings();
         return (
           current.gesturesEnabled &&
@@ -189,6 +203,7 @@ export class YouTubeMobilePlusRuntime {
       fullscreenManager,
       lockManager,
       qualityController,
+      captionsController,
       overlay,
       executor,
       recognizer,
@@ -205,6 +220,7 @@ export class YouTubeMobilePlusRuntime {
     s.recognizer.destroy();
     s.executor.destroy();
     s.overlay.destroy();
+    s.captionsController.destroy();
     s.qualityController.destroy();
     s.fullscreenManager.destroy();
     s.lockManager.destroy();

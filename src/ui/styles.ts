@@ -111,6 +111,32 @@ export const OVERLAY_STYLES = `
   gap: 8px;
 }
 
+.ytmp-top-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.ytmp-native-switch-btn {
+  min-block-size: 36px;
+  min-inline-size: 44px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--ytmp-bg-surface);
+  backdrop-filter: var(--ytmp-glass-blur);
+  -webkit-backdrop-filter: var(--ytmp-glass-blur);
+  border: 1px solid var(--ytmp-glass-border);
+  box-shadow: var(--ytmp-glass-highlight), var(--ytmp-glass-shadow);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ytmp-native-switch-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
 .ytmp-brand-pill {
   display: inline-flex;
   align-items: center;
@@ -639,6 +665,68 @@ input[type="range"].ytmp-seek-input::-webkit-slider-thumb {
   border-radius: 999px;
 }
 
+/* Native YouTube player passthrough mode */
+.ytmp-root[data-native-passthrough="true"] .ytmp-gesture-surface,
+.ytmp-root[data-native-passthrough="true"] .ytmp-controls,
+.ytmp-root[data-native-passthrough="true"] .ytmp-popover,
+.ytmp-root[data-native-passthrough="true"] .ytmp-lock-layer,
+.ytmp-root[data-native-passthrough="true"] .ytmp-settings-backdrop {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+.ytmp-native-restore-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  display: none;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding:
+    max(10px, env(safe-area-inset-top, 0px))
+    max(12px, env(safe-area-inset-right, 0px))
+    max(10px, env(safe-area-inset-bottom, 0px))
+    max(12px, env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+
+.ytmp-root[data-native-passthrough="true"] .ytmp-native-restore-layer {
+  display: flex;
+}
+
+.ytmp-restore-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: var(--ytmp-target-min);
+  min-block-size: 38px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ytmp-glass-border);
+  background: var(--ytmp-bg-surface);
+  backdrop-filter: var(--ytmp-glass-blur);
+  -webkit-backdrop-filter: var(--ytmp-glass-blur);
+  box-shadow: var(--ytmp-glass-highlight), var(--ytmp-glass-shadow);
+  color: var(--ytmp-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  opacity: 0.78;
+  transition: opacity 160ms ease, transform 140ms ease;
+}
+
+.ytmp-restore-btn:active {
+  transform: scale(0.94);
+  opacity: 1;
+}
+
+.ytmp-restore-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
 /* Lock Overlay */
 .ytmp-lock-layer {
   position: absolute;
@@ -808,6 +896,20 @@ input[type="range"].ytmp-seek-input::-webkit-slider-thumb {
     padding: 4px 10px;
     font-size: 12px;
     min-block-size: 32px;
+  }
+  .ytmp-native-switch-btn {
+    padding: 4px 8px;
+    min-block-size: 34px;
+    font-size: 11px;
+  }
+  .ytmp-top-actions {
+    gap: 2px;
+    padding: 3px;
+  }
+  .ytmp-top-actions .ytmp-btn {
+    min-inline-size: 38px;
+    min-block-size: 38px;
+    padding: 6px;
   }
   .ytmp-center-bar {
     gap: 12px;

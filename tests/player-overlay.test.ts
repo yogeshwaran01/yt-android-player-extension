@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CaptionsController } from '../src/core/captions-controller';
 import { FullscreenManager } from '../src/core/fullscreen-manager';
 import { PlayerController } from '../src/core/player-controller';
 import { PlayerLockManager } from '../src/core/player-lock-manager';
@@ -30,6 +31,13 @@ describe('PlayerOverlay', () => {
 
   it('renders Yogesh YT brand, Liquid Glass theme, no live timestamp badge, quality controls, and lock/unlock', async () => {
     const container = document.createElement('div');
+    const nativeCaptionsBtn = document.createElement('button');
+    nativeCaptionsBtn.className = 'ytp-subtitles-button';
+    nativeCaptionsBtn.setAttribute('aria-pressed', 'false');
+    nativeCaptionsBtn.addEventListener('click', () => {
+      const next = nativeCaptionsBtn.getAttribute('aria-pressed') === 'true' ? 'false' : 'true';
+      nativeCaptionsBtn.setAttribute('aria-pressed', next);
+    });
     const video = document.createElement('video');
     Object.defineProperty(video, 'duration', { value: 240, configurable: true });
     Object.defineProperty(video, 'videoWidth', { value: 1920, configurable: true });
@@ -37,7 +45,7 @@ describe('PlayerOverlay', () => {
     video.currentTime = 40;
     video.play = vi.fn().mockResolvedValue(undefined);
     video.pause = vi.fn();
-    container.appendChild(video);
+    container.append(video, nativeCaptionsBtn);
     document.body.appendChild(container);
 
     const settingsManager = new SettingsManager(makeMemoryStorage());
@@ -45,6 +53,7 @@ describe('PlayerOverlay', () => {
     const controller = new PlayerController(video);
     const lockManager = new PlayerLockManager();
     const qualityController = new QualityController(container, video);
+    const captionsController = new CaptionsController(container, video);
     const fullscreenManager = new FullscreenManager(container, {
       preferNativeFullscreen: false,
       attemptOrientationLock: false
@@ -56,6 +65,7 @@ describe('PlayerOverlay', () => {
       fullscreenManager,
       lockManager,
       qualityController,
+      captionsController,
       settingsManager
     });
 
@@ -141,7 +151,32 @@ describe('PlayerOverlay', () => {
     expect(root.dataset.locked).toBe('false');
     expect(root.dataset.controlsVisible).toBe('true');
 
+    // Captions toggle button works and updates aria-pressed
+    const captionsBtn = shadow.querySelector('button[aria-label="Turn captions on"]') as HTMLButtonElement;
+    captionsBtn.click();
+    expect(nativeCaptionsBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(captionsBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(captionsBtn.getAttribute('aria-label')).toBe('Turn captions off');
+
+    // Quick toggle to YouTube native player and back to Yogesh YT
+    const switchNativeBtn = shadow.querySelector(
+      'button[aria-label="Switch to YouTube native player"]'
+    ) as HTMLButtonElement;
+    switchNativeBtn.click();
+    expect(overlay.isNativePassthrough()).toBe(true);
+    expect(root.dataset.nativePassthrough).toBe('true');
+    expect(container.classList.contains('ytmp-hide-native')).toBe(false);
+
+    const restoreBtn = shadow.querySelector(
+      'button[aria-label="Switch back to Yogesh YT player"]'
+    ) as HTMLButtonElement;
+    restoreBtn.click();
+    expect(overlay.isNativePassthrough()).toBe(false);
+    expect(root.dataset.nativePassthrough).toBe('false');
+    expect(container.classList.contains('ytmp-hide-native')).toBe(true);
+
     overlay.destroy();
+    captionsController.destroy();
     qualityController.destroy();
     fullscreenManager.destroy();
     lockManager.destroy();

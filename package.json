@@ -1,6 +1,6 @@
 {
   "name": "youtube-mobile-plus",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Enhanced video playback, Liquid Glass controls, quality selector, fullscreen layout, touch gestures, and player lock for YouTube Mobile on Firefox Android.",
   "license": "MIT",
   "type": "module",
@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "lint:ext": "npx -y web-ext@latest lint --source-dir dist",
     "package": "npm run build && npx -y web-ext@latest build --source-dir dist --artifacts-dir web-ext-artifacts --overwrite-dest",
+    "package:source": "mkdir -p web-ext-artifacts && git archive --format=zip -o web-ext-artifacts/yogesh_yt-source.zip HEAD",
     "sign:unlisted": "npm run build && npm run lint:ext && npx -y web-ext@latest sign --channel unlisted --source-dir dist --artifacts-dir web-ext-artifacts",
     "android:push": "adb push web-ext-artifacts/*.xpi /sdcard/Download/yogesh-yt.xpi",
     "check": "npm run typecheck && npm run test && npm run build"

@@ -49,4 +49,9 @@ export interface LockState {
   reason: 'user' | 'reset' | 'init';
 }
 
+export interface CaptionsState {
+  enabled: boolean;
+  available: boolean;
+}
+
 export type Unsubscribe = () => void;

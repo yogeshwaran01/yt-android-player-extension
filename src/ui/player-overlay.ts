@@ -1,10 +1,17 @@
+import { CaptionsController } from '../core/captions-controller';
 import { FullscreenManager } from '../core/fullscreen-manager';
 import { PlayerController } from '../core/player-controller';
 import { PlayerLockManager } from '../core/player-lock-manager';
 import { QualityController } from '../core/quality-controller';
 import { FeedbackEvent } from '../gestures/gesture-executor';
 import { SettingsManager } from '../storage/settings-manager';
-import { FullscreenState, LockState, PlaybackState, QualityState } from '../types/player';
+import {
+  CaptionsState,
+  FullscreenState,
+  LockState,
+  PlaybackState,
+  QualityState
+} from '../types/player';
 import { ExtensionSettings, VideoQualityLevel } from '../types/settings';
 import { formatRate, formatTime } from '../utils/format';
 import { FeedbackHud } from './feedback-hud';
@@ -20,6 +27,7 @@ export interface PlayerOverlayDeps {
   fullscreenManager: FullscreenManager;
   lockManager: PlayerLockManager;
   qualityController: QualityController;
+  captionsController: CaptionsController;
   settingsManager: SettingsManager;
 }
 
@@ -55,14 +63,19 @@ export class PlayerOverlay {
   private readonly speedBtn: HTMLButtonElement;
   private readonly speedMenu: HTMLDivElement;
   private readonly speedOptions = new Map<number, HTMLButtonElement>();
+  private readonly captionsBtn: HTMLButtonElement;
   private readonly gestureBtn: HTMLButtonElement;
   private readonly lockBtn: HTMLButtonElement;
   private readonly fullscreenBtn: HTMLButtonElement;
   private readonly settingsBtn: HTMLButtonElement;
+  private readonly nativeSwitchBtn: HTMLButtonElement;
+  private readonly restoreLayer: HTMLDivElement;
+  private readonly restorePlayerBtn: HTMLButtonElement;
   private readonly lockLayer: HTMLDivElement;
   private readonly unlockBtn: HTMLButtonElement;
 
   private controlsVisible = true;
+  private nativePassthrough = false;
   private isScrubbing = false;
   private autoHideTimer: ReturnType<typeof setTimeout> | null = null;
   private lockHighlightTimer: ReturnType<typeof setTimeout> | null = null;
@@ -95,6 +108,7 @@ export class PlayerOverlay {
     this.root.dataset.locked = 'false';
     this.root.dataset.fullscreen = 'false';
     this.root.dataset.verticalInline = 'false';
+    this.root.dataset.nativePassthrough = 'false';
     this.root.dataset.theme = this.latestSettings.theme;
 
     this.gestureSurface = document.createElement('div');
@@ -108,6 +122,9 @@ export class PlayerOverlay {
     const topBar = document.createElement('div');
     topBar.className = 'ytmp-top-bar';
 
+    const topLeft = document.createElement('div');
+    topLeft.className = 'ytmp-top-left';
+
     const brand = document.createElement('div');
     brand.className = 'ytmp-brand-pill';
     const brandDot = document.createElement('span');
@@ -117,15 +134,29 @@ export class PlayerOverlay {
     brandText.textContent = 'Yogesh YT';
     brand.append(brandDot, brandText);
 
+    this.nativeSwitchBtn = document.createElement('button');
+    this.nativeSwitchBtn.type = 'button';
+    this.nativeSwitchBtn.className = 'ytmp-btn ytmp-native-switch-btn ytmp-controls-interactive';
+    this.nativeSwitchBtn.dataset.ytmpControl = 'true';
+    this.nativeSwitchBtn.setAttribute('aria-label', 'Switch to YouTube native player');
+    this.nativeSwitchBtn.title = 'Switch to YouTube native player';
+    const nativeSwitchText = document.createElement('span');
+    nativeSwitchText.textContent = 'YT';
+    this.nativeSwitchBtn.append(createIcon('swapPlayer'), nativeSwitchText);
+
+    topLeft.append(brand, this.nativeSwitchBtn);
+
     const topActions = document.createElement('div');
     topActions.className = 'ytmp-top-actions ytmp-controls-interactive';
     topActions.dataset.ytmpControl = 'true';
 
+    this.captionsBtn = this.createIconButton('Toggle captions', 'captions');
+    this.captionsBtn.setAttribute('aria-pressed', 'false');
     this.gestureBtn = this.createIconButton('Toggle touch gestures', 'gesture');
     this.lockBtn = this.createIconButton('Lock player controls', 'lock');
     this.settingsBtn = this.createIconButton('Player settings', 'settings');
-    topActions.append(this.gestureBtn, this.lockBtn, this.settingsBtn);
-    topBar.append(brand, topActions);
+    topActions.append(this.captionsBtn, this.gestureBtn, this.lockBtn, this.settingsBtn);
+    topBar.append(topLeft, topActions);
 
     // Center bar (only the buttons themselves intercept pointer events so gestures/pinches work around them)
     const centerBar = document.createElement('div');
@@ -387,6 +418,20 @@ export class PlayerOverlay {
     this.unlockBtn.append(createIcon('unlock'), unlockText);
     this.lockLayer.appendChild(this.unlockBtn);
 
+    // Native passthrough restore layer (floating pill to switch back to Yogesh YT)
+    this.restoreLayer = document.createElement('div');
+    this.restoreLayer.className = 'ytmp-native-restore-layer';
+
+    this.restorePlayerBtn = document.createElement('button');
+    this.restorePlayerBtn.type = 'button';
+    this.restorePlayerBtn.className = 'ytmp-restore-btn';
+    this.restorePlayerBtn.dataset.ytmpControl = 'true';
+    this.restorePlayerBtn.setAttribute('aria-label', 'Switch back to Yogesh YT player');
+    const restoreText = document.createElement('span');
+    restoreText.textContent = 'Yogesh YT';
+    this.restorePlayerBtn.append(createIcon('swapPlayer'), restoreText);
+    this.restoreLayer.appendChild(this.restorePlayerBtn);
+
     this.hud = new FeedbackHud();
     this.settingsDrawer = new SettingsDrawer({
       settingsManager: deps.settingsManager,
@@ -402,6 +447,7 @@ export class PlayerOverlay {
       this.qualityMenu,
       this.hud.element,
       this.lockLayer,
+      this.restoreLayer,
       this.settingsDrawer.element
     );
     this.shadow.append(styleEl, this.root);
@@ -487,6 +533,38 @@ export class PlayerOverlay {
       this.lockLayer.dataset.highlighted = 'false';
       this.lockHighlightTimer = null;
     }, 2200);
+  }
+
+  isNativePassthrough(): boolean {
+    return this.nativePassthrough;
+  }
+
+  setNativePassthrough(active: boolean): void {
+    if (this.destroyed || this.nativePassthrough === active) {
+      return;
+    }
+    this.nativePassthrough = active;
+    this.root.dataset.nativePassthrough = active ? 'true' : 'false';
+
+    if (active) {
+      this.closeSpeedMenu();
+      this.closeQualityMenu();
+      this.settingsDrawer.close();
+      this.clearAutoHideTimer();
+      if (this.latestLock.locked) {
+        this.deps.lockManager.unlock();
+      }
+      if (this.deps.fullscreenManager.getState().mode === 'pseudo') {
+        void this.deps.fullscreenManager.exit();
+      }
+      this.syncHideNativeClass();
+      this.hud.show({ kind: 'player-mode', native: true });
+      return;
+    }
+
+    this.syncHideNativeClass();
+    this.showControls();
+    this.hud.show({ kind: 'player-mode', native: false });
   }
 
   showFeedback(event: FeedbackEvent): void {
@@ -624,6 +702,24 @@ export class PlayerOverlay {
       }
     });
 
+    this.captionsBtn.addEventListener('click', () => {
+      const { state } = this.deps.captionsController.toggle();
+      this.hud.show({
+        kind: 'captions',
+        enabled: state.enabled,
+        available: state.available
+      });
+      this.resetAutoHideTimer();
+    });
+
+    this.nativeSwitchBtn.addEventListener('click', () => {
+      this.setNativePassthrough(true);
+    });
+
+    this.restorePlayerBtn.addEventListener('click', () => {
+      this.setNativePassthrough(false);
+    });
+
     this.gestureBtn.addEventListener('click', () => {
       void this.deps.settingsManager.update({
         gesturesEnabled: !this.latestSettings.gesturesEnabled
@@ -669,6 +765,9 @@ export class PlayerOverlay {
       this.deps.qualityController.subscribe((state) => {
         this.latestQuality = state;
         this.renderQuality(state);
+      }),
+      this.deps.captionsController.subscribe((state) => {
+        this.renderCaptions(state);
       }),
       this.deps.settingsManager.subscribe((settings) => {
         this.latestSettings = settings;
@@ -755,6 +854,15 @@ export class PlayerOverlay {
       : 'Direct quality switching is restricted on this stream; use preferred cap or native menu.';
   }
 
+  private renderCaptions(state: CaptionsState): void {
+    this.captionsBtn.setAttribute('aria-pressed', state.enabled ? 'true' : 'false');
+    this.captionsBtn.setAttribute(
+      'aria-label',
+      state.enabled ? 'Turn captions off' : 'Turn captions on'
+    );
+    this.captionsBtn.dataset.active = state.enabled ? 'true' : 'false';
+  }
+
   private renderFullscreen(state: FullscreenState): void {
     this.root.dataset.fullscreen = state.active ? 'true' : 'false';
     this.root.dataset.orientation = state.orientation;
@@ -804,7 +912,7 @@ export class PlayerOverlay {
   private syncHideNativeClass(): void {
     this.deps.container.classList.toggle(
       'ytmp-hide-native',
-      this.latestSettings.hideNativeControls
+      !this.nativePassthrough && this.latestSettings.hideNativeControls
     );
   }
 
